@@ -1,5 +1,5 @@
 import { LogoMark } from './Logo.jsx';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { resetDemo, STATIC_DEMO } from '../api.js';
 import { useAuth } from '../auth.jsx';
@@ -57,6 +57,7 @@ function Switches() {
 export default function Layout() {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const menuBtn = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -68,7 +69,12 @@ export default function Layout() {
   // Escape closes the open phone menu, as it does other popups (e.g. the map's place picker).
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      // Focus may sit on a menu link that is now hidden; put it back on the menu button.
+      if (document.getElementById('main-nav')?.contains(document.activeElement)) menuBtn.current?.focus();
+    };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
@@ -130,6 +136,7 @@ export default function Layout() {
               </>
             )}
             <button
+              ref={menuBtn}
               type="button"
               className="btn btn-outline btn-icon menu-btn"
               onClick={() => setOpen((o) => !o)}
