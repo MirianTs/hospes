@@ -17,7 +17,7 @@ export default function Credits() {
         <ul className="credits-list">
           {photos.map((p) => (
             <li key={p.source}>
-              <img src={p.url} alt="" loading="lazy" />
+              <img src={p.url} alt="" loading="lazy" decoding="async" />
               <span>
                 {p.author} · {p.license} ·{' '}
                 <a href={p.source} target="_blank" rel="noreferrer">
