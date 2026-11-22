@@ -7,6 +7,9 @@ name: Pages demo
 on:
   push:
     branches: [main]
+    # Notes such as README.md and PROGRESS.md do not change the built site.
+    paths-ignore:
+      - '**.md'
   workflow_dispatch:
 
 permissions:
