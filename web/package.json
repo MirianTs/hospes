@@ -4,6 +4,9 @@
   "private": true,
   "description": "Hospes web app: React (Vite) site for guests, owners and admins",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "postinstall": "node scripts/copy-face-models.mjs",
     "dev": "vite",
