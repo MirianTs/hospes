@@ -67,7 +67,13 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'სერვერის შეცდომა' });
 });
 
-app.listen(config.port, '0.0.0.0', () => {
+// Express 5 calls this with an error when the port cannot be opened (e.g. already in use).
+// Stop there instead of announcing an address that does not work and grabbing the Arduino port.
+app.listen(config.port, '0.0.0.0', (err) => {
+  if (err) {
+    console.error(`Hospes API could not start on port ${config.port}: ${err.message}`);
+    process.exit(1);
+  }
   console.log(`Hospes API: http://localhost:${config.port}`);
   for (const nets of Object.values(os.networkInterfaces())) {
     for (const n of nets || []) {
