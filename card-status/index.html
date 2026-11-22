@@ -176,6 +176,7 @@
 
       const $ = (id) => document.getElementById(id);
       $('door').textContent = `კარი #${lock}`;
+      document.title = `Hospes · კარი #${lock}`; // tells several open door tabs apart
 
       // ---- Sound: short tones made in the browser (Web Audio), no files ----
       // Browsers keep audio muted until the first tap or click on the page.
