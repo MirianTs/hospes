@@ -33,6 +33,7 @@
   }
   .lock:active:not(:disabled) { transform: scale(.97); }
   .lock:disabled { opacity: .45; cursor: default; }
+  .lock:focus-visible, .connect:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   .lock .num { font-size: 1.6rem; font-weight: 600; }
   .lock .state { font-size: .85rem; color: var(--muted); }
   .lock.open { background: var(--open-bg); border-color: var(--open); }
@@ -43,6 +44,7 @@
   }
   .connect.on { background: transparent; color: var(--muted); border: 1px solid var(--line); }
   #status { text-align: center; margin-top: 12px; }
+  @media (prefers-reduced-motion: reduce) { .lock { transition: none; } }
 </style>
 </head>
 <body>
@@ -68,6 +70,7 @@ const locks = [1, 2, 3, 4].map((n) => {
   const btn = document.createElement('button');
   btn.className = 'lock';
   btn.disabled = true;
+  btn.setAttribute('aria-label', `საკეტი ${n}`);  // the visible text is only a digit
   btn.innerHTML = `<span class="num">${n}</span><span class="state">დაკეტილი</span>`;
   btn.onclick = () => send(String(n));
   grid.appendChild(btn);
@@ -94,7 +97,11 @@ setInterval(() => {
 
 async function send(text) {
   if (!writer) return;
-  await writer.write(new TextEncoder().encode(text + '\n'));
+  try {
+    await writer.write(new TextEncoder().encode(text + '\n'));
+  } catch {
+    // Cable pulled out between the click and the write; readLoop() reports the lost connection.
+  }
 }
 
 function handleLine(line) {
@@ -152,7 +159,7 @@ connectBtn.onclick = async () => {
   setStatus('დაკავშირებულია · Arduino იტვირთება…');
   readLoop();
   // Opening the port restarts the Uno; ask for the state once it has booted.
-  setTimeout(() => send('?').then(() => setStatus('დაკავშირებულია · მზადაა')), 2500);
+  setTimeout(() => send('?').then(() => port && setStatus('დაკავშირებულია · მზადაა')), 2500);
 };
 
 document.addEventListener('keydown', (e) => {
