@@ -67,7 +67,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'სერვერის შეცდომა' });
 });
 
-app.listen(config.port, '0.0.0.0', () => {
+const server = app.listen(config.port, '0.0.0.0', () => {
   console.log(`Hospes API: http://localhost:${config.port}`);
   for (const nets of Object.values(os.networkInterfaces())) {
     for (const n of nets || []) {
@@ -75,4 +75,11 @@ app.listen(config.port, '0.0.0.0', () => {
     }
   }
   serial.connect();
+});
+
+// Without this a taken port ends in an unhandled 'error' event and a raw stack trace.
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') console.error(`Port ${config.port} is already in use. Stop the other server, or set API_PORT in backend/.env.`);
+  else console.error(err);
+  process.exit(1);
 });
