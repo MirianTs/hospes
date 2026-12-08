@@ -101,7 +101,7 @@ async function follow() {
   }
 }
 
-http
+const server = http
   .createServer((req, res) => {
     const { pathname } = new URL(req.url, 'http://localhost');
     if (pathname === '/events') {
@@ -131,5 +131,12 @@ http
       }
     }
   });
+
+// A taken port would otherwise crash with an unhandled 'error' event and a raw stack trace.
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') console.error(`[card-status] Port ${PORT} is already in use. Stop the other copy, or set CARD_STATUS_PORT.`);
+  else console.error(err);
+  process.exit(1);
+});
 
 follow();

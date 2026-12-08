@@ -158,7 +158,7 @@ async function openServo(n, res) {
   }
 }
 
-http
+const server = http
   .createServer((req, res) => {
     const { pathname } = new URL(req.url, 'http://localhost');
     const open = /^\/open\/(\d+)$/.exec(pathname);
@@ -195,5 +195,12 @@ http
       }
     }
   });
+
+// A taken port would otherwise crash with an unhandled 'error' event and a raw stack trace.
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') console.error(`[servo-buttons] Port ${PORT} is already in use. Stop the other copy, or set SERVO_BUTTONS_PORT.`);
+  else console.error(err);
+  process.exit(1);
+});
 
 follow();
